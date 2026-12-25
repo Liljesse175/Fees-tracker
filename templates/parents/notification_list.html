@@ -1,0 +1,7 @@
+{% extends 'parents/base.html' %}
+{% block title %}Notifications · Global Virgins{% endblock %}
+{% block page_title %}Parent Portal / Notifications{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">SCHOOL UPDATES</div><h1>Notifications</h1><p class="muted">Payment confirmations and reminders for your family account.</p></div></div>
+<div class="notification-stack">{% for notice in notifications %}<article class="panel-card notification-card {% if not notice.read_at %}unread{% endif %}"><div class="notification-mark">{% if notice.payment_id %}✓{% else %}◷{% endif %}</div><div class="notification-copy"><div class="d-flex justify-content-between gap-3"><strong>{{ notice.title }}</strong><small class="muted">{{ notice.created_at|date:'j M Y, H:i' }}</small></div><p>{{ notice.message }}</p><div class="d-flex gap-2">{% if notice.target_url %}<a class="row-action" href="{{ notice.target_url }}">View details →</a>{% endif %}{% if not notice.read_at %}<form method="post" action="{% url 'parents:notification_read' notice.pk %}">{% csrf_token %}<button class="btn btn-sm btn-link p-0">Mark as read</button></form>{% endif %}</div></div></article>{% empty %}<div class="panel-card empty-state"><strong>You’re all caught up</strong><span>School payment updates and fee reminders will appear here.</span></div>{% endfor %}</div>
+{% endblock %}

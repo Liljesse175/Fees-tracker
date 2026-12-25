@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Start Hubtel checkout · Global Virgins School Fees{% endblock %}
+{% block page_title %}Payments / Hubtel checkout{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">ONLINE PAYMENT</div><h1>Start Hubtel checkout</h1><p class="muted">Choose the student and issued invoice. Hubtel will collect the full available balance.</p></div><a class="btn btn-outline-secondary" href="{% url 'payments:list' %}">Back to payments</a></div>
+{% for error in configuration_errors %}<div class="alert alert-warning">{{ error }}</div>{% endfor %}
+<form method="post" class="panel-card narrow-form">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  {% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>{% endfor %}
+  <div class="alert alert-info">A pending payment record reserves this invoice balance. The payment is counted only after the server verifies it with Hubtel.</div>
+  <div class="d-flex gap-2"><button class="btn btn-primary" type="submit" {% if not has_hubtel_account or not hubtel_configured %}disabled{% endif %}>Continue to Hubtel</button><a class="btn btn-outline-secondary" href="{% url 'payments:list' %}">Cancel</a></div>
+</form>
+<script>
+(() => {
+  const student = document.getElementById('id_student');
+  const invoice = document.getElementById('id_invoice');
+  const invoiceUrl = "{% url 'payments:invoice_options' %}";
+  if (!student || !invoice) return;
+  student.addEventListener('change', async () => {
+    const params = new URLSearchParams({student: student.value});
+    const response = await fetch(`${invoiceUrl}?${params}`, {headers: {'X-Requested-With': 'XMLHttpRequest'}});
+    if (!response.ok) return;
+    const data = await response.json();
+    invoice.replaceChildren(new Option('Select an issued invoice', ''));
+    data.invoices.forEach((item) => invoice.add(new Option(item.label, item.id)));
+  });
+})();
+</script>
+{% endblock %}

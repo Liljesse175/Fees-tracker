@@ -1,0 +1,20 @@
+:root {
+  --primary: #123766;
+  --secondary: #e87524;
+  --accent: #e87524;
+  --header-bg: #0b2343;
+  --header-color: #fff;
+  --link-fg: #123766;
+  --link-hover-color: #e87524;
+  --button-bg: #123766;
+  --button-hover-bg: #0b294f;
+  --default-button-bg: #e87524;
+  --default-button-hover-bg: #bf5614;
+  --selected-row: #fff3e9;
+}
+
+#header { border-bottom: 3px solid #e87524; }
+#site-name a { color: white; font-weight: 750; letter-spacing: -.2px; }
+#site-name span { color: #ffb47f; font-weight: 500; }
+.module h2,.module caption,.inline-group h2 { background: #123766; }
+.object-tools a:focus,.object-tools a:hover { background: #e87524; }

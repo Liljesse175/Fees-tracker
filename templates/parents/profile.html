@@ -1,0 +1,7 @@
+{% extends 'parents/base.html' %}
+{% block title %}My profile · Global Virgins{% endblock %}
+{% block page_title %}Parent Portal / My Profile{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">ACCOUNT SETTINGS</div><h1>My profile</h1><p class="muted">Keep your contact details current for payment confirmations and school updates.</p></div></div>
+<form method="post" class="panel-card profile-edit-form">{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}<div class="row g-3">{% for field in form %}<div class="col-12 col-md-6"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>{% endfor %}</div><div class="form-actions"><button class="btn btn-primary" type="submit">Save contact details</button></div></form>
+{% endblock %}

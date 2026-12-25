@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}{{ heading }} · Global Virgins School Fees{% endblock %}
+{% block page_title %}Students / {{ heading }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">STUDENT RECORDS</div><h1>{{ heading }}</h1><p class="muted">Student records are retained for financial history. Use status to deactivate a record.</p></div></div>
+<form method="post" class="panel-card student-form">{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="form-section"><h2>Student information</h2><p>Core identity and enrolment details.</p><div class="row g-3">{% for field in form %}{% if field.name in 'student_id first_name last_name other_names gender date_of_birth class_or_grade enrollment_date status' %}<div class="col-md-6 col-lg-4"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required-mark">*</span>{% endif %}</label>{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>{% endif %}{% endfor %}</div></div>
+  <div class="form-section"><h2>Contact information</h2><p>Student and guardian contact details.</p><div class="row g-3">{% for field in form %}{% if field.name in 'email phone guardian_name guardian_phone guardian_email address' %}<div class="col-md-6 col-lg-4 {% if field.name == 'address' %}col-lg-12{% endif %}"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required-mark">*</span>{% endif %}</label>{{ field }}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>{% endif %}{% endfor %}</div></div>
+  <div class="form-actions"><a class="btn btn-outline-secondary" href="{% if student %}{% url 'students:detail' student.pk %}{% else %}{% url 'students:list' %}{% endif %}">Cancel</a><button class="btn btn-primary" type="submit">Save student</button></div>
+</form>
+{% endblock %}

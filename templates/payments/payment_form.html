@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}{{ heading }} · Global Virgins School Fees{% endblock %}
+{% block page_title %}Payments / {{ heading }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">PAYMENTS</div><h1>{{ heading }}</h1><p class="muted">Record the received amount and optionally allocate it across the student’s issued invoices.</p></div><a class="btn btn-outline-secondary" href="{% url 'payments:list' %}">Back to payments</a></div>
+<form method="post" class="panel-card narrow-form">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  {% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>{% endfor %}
+  <hr><div class="panel-heading"><div><h2>Invoice allocations</h2><p>Each invoice must belong to this student. Leave rows empty to keep part of the receipt unallocated.</p></div></div>
+  {{ allocation_formset.management_form }}{% if allocation_formset.non_form_errors %}<div class="alert alert-danger">{{ allocation_formset.non_form_errors }}</div>{% endif %}
+  <div class="table-responsive"><table class="table"><thead><tr><th>Invoice</th><th>Allocation amount</th></tr></thead><tbody>{% for allocation_form in allocation_formset %}<tr>{% for hidden in allocation_form.hidden_fields %}{{ hidden }}{% endfor %}<td>{{ allocation_form.invoice }}{% for error in allocation_form.invoice.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</td><td>{{ allocation_form.amount }}{% for error in allocation_form.amount.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</td></tr>{% endfor %}</tbody></table></div>
+  <div class="d-flex gap-2"><button class="btn btn-primary" type="submit">Record payment</button><a class="btn btn-outline-secondary" href="{% url 'payments:list' %}">Cancel</a></div>
+</form>
+<script>
+(() => {
+  const student = document.getElementById('id_student');
+  const invoiceUrl = "{% url 'payments:invoice_options' %}";
+  if (!student) return;
+  student.addEventListener('change', async () => {
+    const params = new URLSearchParams({student: student.value});
+    const response = await fetch(`${invoiceUrl}?${params}`, {headers: {'X-Requested-With': 'XMLHttpRequest'}});
+    if (!response.ok) return;
+    const data = await response.json();
+    document.querySelectorAll('select[id$="-invoice"]').forEach((select) => {
+      select.replaceChildren(new Option('Select an issued invoice', ''));
+      data.invoices.forEach((invoice) => select.add(new Option(invoice.label, invoice.id)));
+    });
+  });
+})();
+</script>
+{% endblock %}

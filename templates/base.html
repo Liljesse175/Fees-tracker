@@ -1,0 +1,44 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Global Virgins · School Fees{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <link href="{% static 'css/site.css' %}" rel="stylesheet">
+  <link href="{% static 'css/brand.css' %}" rel="stylesheet">
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="{% url 'core:dashboard' %}"><span class="brand-mark">GV</span><span>Global Virgins<span class="brand-light"> School</span></span></a>
+    <div class="nav-caption">WORKSPACE</div>
+    <nav class="nav flex-column gap-1">
+      <a class="nav-link {% if request.resolver_match.app_name == 'core' %}active{% endif %}" href="{% url 'core:dashboard' %}"><span class="nav-icon">▦</span>Dashboard</a>
+      {% if perms.students.view_student %}<a class="nav-link {% if request.resolver_match.app_name == 'students' %}active{% endif %}" href="{% url 'students:list' %}"><span class="nav-icon">♙</span>Students</a>{% endif %}
+      {% if perms.fees.view_invoice %}<a class="nav-link {% if request.resolver_match.namespace == 'fees' %}active{% endif %}" href="{% url 'fees:invoice_list' %}"><span class="nav-icon">▤</span>Invoices</a>{% endif %}
+      {% if perms.payments.view_payment %}<a class="nav-link {% if request.resolver_match.namespace == 'payments' %}active{% endif %}" href="{% url 'payments:list' %}"><span class="nav-icon">↘</span>Payments</a>{% endif %}
+      {% if user.is_staff and perms.payments.view_payment and perms.fees.view_invoice %}<a class="nav-link {% if request.resolver_match.namespace == 'reports' %}active{% endif %}" href="{% url 'reports:financial_report' %}"><span class="nav-icon">▥</span>Reports</a>{% endif %}
+      {% if user.is_staff %}<a class="nav-link" href="{% url 'admin:index' %}"><span class="nav-icon">⚙</span>Administration</a>{% endif %}
+    </nav>
+    <div class="sidebar-footer"><span class="status-dot"></span> Ghana · GH₵</div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar">
+      <div class="topbar-title">{% block page_title %}Workspace{% endblock %}</div>
+      <div class="user-menu"><div class="user-avatar">{{ user.get_username|slice:':1'|upper }}</div><div class="user-meta"><strong>{{ user.get_full_name|default:user.get_username }}</strong><span>Staff account</span></div><a class="top-link" href="{% url 'accounts:password_change' %}">Password</a><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Sign out</button></form></div>
+    </header>
+    <section class="content-area">
+      {% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">{{ message }}<button class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>{% endfor %}
+      {% block content %}{% endblock %}
+    </section>
+  </main>
+</div>
+{% else %}
+<main class="auth-shell">{% block auth_content %}{% endblock %}</main>
+{% endif %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}{{ heading }} · Global Virgins School Fees{% endblock %}
+{% block page_title %}Invoices / {{ heading }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">BILLING</div><h1>{{ heading }}</h1><p class="muted">Add fee lines; the invoice total is calculated from those lines.</p></div></div>
+<form method="post" class="invoice-create-form">{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="panel-card mb-3"><div class="form-section"><h2>Invoice details</h2><p>Select the student and academic period.</p><div class="row g-3">{% for field in form %}<div class="col-md-6 col-lg-4"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required-mark">*</span>{% endif %}</label>{{ field }}{% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>{% endfor %}</div></div></div>
+  <div class="panel-card"><div class="panel-heading"><div><h2>Invoice items</h2><p>Charges are positive; authorized discounts reduce the invoice total.</p></div><div class="d-flex gap-2"><button type="button" id="apply-fee-structures" data-url="{% url 'fees:fee_structure_lookup' %}" class="btn btn-sm btn-outline-primary">Load class fees</button><button type="button" id="add-invoice-item" class="btn btn-sm btn-outline-primary">＋ Add line</button></div></div>
+    <div id="fee-structure-message" class="small text-muted mb-2" aria-live="polite"></div>
+    {{ formset.management_form }}{% if formset.non_form_errors %}<div class="alert alert-danger">{{ formset.non_form_errors }}</div>{% endif %}
+    <div class="table-responsive"><table class="table align-middle invoice-items-table"><thead><tr><th>Line type</th><th>Fee category</th><th>Description</th><th>Quantity</th><th>Unit price (GH₵)</th><th>Remove</th></tr></thead><tbody id="invoice-items">{% for item_form in formset %}<tr class="invoice-item-row"><td>{{ item_form.id }}{{ item_form.kind }}{% for error in item_form.kind.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</td><td>{{ item_form.category }}{% for error in item_form.category.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</td><td>{{ item_form.description }}{% for error in item_form.description.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</td><td>{{ item_form.quantity }}{% for error in item_form.quantity.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</td><td>{{ item_form.unit_price }}{% for error in item_form.unit_price.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</td><td>{% if item_form.DELETE %}{{ item_form.DELETE }}{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+    <template id="empty-invoice-item">{% with item_form=formset.empty_form %}<tr class="invoice-item-row"><td>{{ item_form.id }}{{ item_form.kind }}</td><td>{{ item_form.category }}</td><td>{{ item_form.description }}</td><td>{{ item_form.quantity }}</td><td>{{ item_form.unit_price }}</td><td>{{ item_form.DELETE }}</td></tr>{% endwith %}</template>
+    <div class="invoice-total-hint">The final amount will be calculated from saved invoice lines.</div>
+  </div>
+  <div class="form-actions"><a class="btn btn-outline-secondary" href="{% url 'fees:invoice_list' %}">Cancel</a><button class="btn btn-primary" type="submit">Issue invoice</button></div>
+</form>
+<script>
+document.getElementById('add-invoice-item').addEventListener('click', function () {
+  const total = document.getElementById('id_items-TOTAL_FORMS');
+  const index = Number(total.value);
+  const markup = document.getElementById('empty-invoice-item').innerHTML.replaceAll('__prefix__', index);
+  document.getElementById('invoice-items').insertAdjacentHTML('beforeend', markup);
+  total.value = index + 1;
+});
+document.getElementById('apply-fee-structures').addEventListener('click', async function () {
+  const message = document.getElementById('fee-structure-message');
+  const params = new URLSearchParams({
+    student: document.getElementById('id_student').value,
+    academic_year: document.getElementById('id_academic_year').value,
+    term: document.getElementById('id_term').value
+  });
+  if ([...params.values()].some(value => !value)) {
+    message.textContent = 'Select a student, academic year, and term first.';
+    return;
+  }
+  this.disabled = true;
+  message.textContent = 'Loading active fee structures…';
+  try {
+    const response = await fetch(this.dataset.url + '?' + params.toString(), {
+      headers: {'Accept': 'application/json'}
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Could not load fee structures.');
+    if (!data.structures.length) {
+      message.textContent = 'No active fee structures were found for this student’s class and term.';
+      return;
+    }
+    const total = document.getElementById('id_items-TOTAL_FORMS');
+    const tbody = document.getElementById('invoice-items');
+    const template = document.getElementById('empty-invoice-item').innerHTML;
+    for (const structure of data.structures) {
+      const index = Number(total.value);
+      tbody.insertAdjacentHTML('beforeend', template.replaceAll('__prefix__', index));
+      total.value = index + 1;
+      const row = tbody.lastElementChild;
+      row.querySelector('select[name$="-kind"]').value = 'charge';
+      row.querySelector('select[name$="-category"]').value = structure.category_id;
+      row.querySelector('input[name$="-description"]').value = structure.description;
+      row.querySelector('input[name$="-quantity"]').value = structure.quantity;
+      row.querySelector('input[name$="-unit_price"]').value = structure.unit_price;
+    }
+    message.textContent = 'Fee structures added. Review the lines before issuing the invoice.';
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    this.disabled = false;
+  }
+});
+</script>
+{% endblock %}

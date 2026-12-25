@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Sign in · Global Virgins School Fees{% endblock %}
+{% block auth_content %}
+<div class="auth-card"><a class="brand auth-brand" href="{% url 'accounts:login' %}"><span class="brand-mark">GV</span><span>Global Virgins<span class="brand-light"> School</span></span></a><div class="eyebrow mt-4">GLOBAL VIRGINS</div><h1>Welcome back</h1><p class="muted">Sign in to your staff or parent account.</p>
+{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% elif form.errors %}<div class="alert alert-danger">Your username or password was not recognized. Please try again.</div>{% endif %}{% if next %}<div class="alert alert-info">Sign in with an authorized account to continue.</div>{% endif %}
+<form method="post">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}"><div class="mb-3"><label class="form-label" for="id_username">Username</label><input class="form-control" type="text" name="username" id="id_username" autocomplete="username" required autofocus></div><div class="mb-2"><label class="form-label" for="id_password">Password</label><input class="form-control" type="password" name="password" id="id_password" autocomplete="current-password" required></div><div class="text-end mb-4"><a href="{% url 'accounts:password_reset' %}" class="text-link">Forgot password?</a></div><button class="btn btn-primary w-100" type="submit">Sign in securely</button></form><div class="auth-footnote">Parent accounts must be approved by the school.</div></div>
+{% endblock %}

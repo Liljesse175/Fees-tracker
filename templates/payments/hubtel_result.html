@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Online payment · Global Virgins School Fees{% endblock %}
+{% block page_title %}Online payment{% endblock %}
+{% block auth_content %}
+<div class="panel-card narrow-form text-center"><div class="empty-icon {% if result == 'success' %}success-icon{% endif %}">{% if result == 'success' %}✓{% elif result == 'pending' %}…{% else %}!{% endif %}</div><h1>{% if result == 'success' %}Payment confirmed{% elif result == 'pending' %}Payment pending{% elif result == 'failed' %}Payment not completed{% else %}Payment status unavailable{% endif %}</h1><p class="muted">{{ detail }}</p>{% if reference %}<p class="mono">Reference: {{ reference }}</p>{% endif %}<a class="btn btn-primary" href="{% url 'accounts:login' %}">Return to staff sign in</a></div>
+{% endblock %}
+{% block content %}
+<div class="panel-card narrow-form text-center"><div class="empty-icon {% if result == 'success' %}success-icon{% endif %}">{% if result == 'success' %}✓{% elif result == 'pending' %}…{% else %}!{% endif %}</div><h1>{% if result == 'success' %}Payment confirmed{% elif result == 'pending' %}Payment pending{% elif result == 'failed' %}Payment not completed{% else %}Payment status unavailable{% endif %}</h1><p class="muted">{{ detail }}</p>{% if reference %}<p class="mono">Reference: {{ reference }}</p>{% endif %}<a class="btn btn-primary" href="{% url 'payments:list' %}">Return to payment history</a></div>
+{% endblock %}

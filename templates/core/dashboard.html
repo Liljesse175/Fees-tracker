@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard · Global Virgins School Fees{% endblock %}
+{% block page_title %}Overview{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">SCHOOL FINANCE</div><h1>Welcome back, {{ user.first_name|default:user.get_username }}</h1><p class="muted">Here’s the current snapshot of your school fees workspace.</p></div>{% if perms.students.add_student %}<a class="btn btn-primary" href="{% url 'students:create' %}">＋ Register student</a>{% endif %}</div>
+<div class="row g-3 metric-grid">
+  <div class="col-12 col-sm-6 col-xl-3"><div class="metric-card"><div class="metric-label">Active students</div><div class="metric-value">{{ active_student_count }}</div><div class="metric-note">{{ total_students }} total records</div><div class="metric-icon purple">♙</div></div></div>
+  <div class="col-12 col-sm-6 col-xl-3"><div class="metric-card"><div class="metric-label">Total invoiced</div><div class="metric-value">GH₵ {{ total_invoiced|floatformat:2 }}</div><div class="metric-note">Issued invoices</div><div class="metric-icon blue">▤</div></div></div>
+  <div class="col-12 col-sm-6 col-xl-3"><div class="metric-card"><div class="metric-label">Total collected</div><div class="metric-value">GH₵ {{ total_collected|floatformat:2 }}</div><div class="metric-note">Confirmed payments</div><div class="metric-icon green">↘</div></div></div>
+  <div class="col-12 col-sm-6 col-xl-3"><div class="metric-card"><div class="metric-label">Outstanding</div><div class="metric-value">GH₵ {{ outstanding_total|floatformat:2 }}</div><div class="metric-note">Across issued invoices</div><div class="metric-icon orange">◷</div></div></div>
+</div>
+<div class="row g-3 mt-1">
+  <div class="col-12 col-xl-7"><div class="panel-card"><div class="panel-heading"><div><h2>Recently registered</h2><p>Latest student records added to the system</p></div><a href="{% url 'students:list' %}" class="text-link">View all students →</a></div>
+    {% if recent_students %}<div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Student</th><th>Student ID</th><th>Class</th><th>Status</th></tr></thead><tbody>{% for student in recent_students %}<tr><td><a class="table-primary-link" href="{% url 'students:detail' student.pk %}">{{ student.full_name }}</a></td><td>{{ student.student_id }}</td><td>{{ student.class_or_grade }}</td><td><span class="badge-status {{ student.status }}">{{ student.get_status_display }}</span></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><div class="empty-icon">♙</div><strong>No students yet</strong><span>Register your first student to get started.</span><a class="btn btn-sm btn-primary mt-2" href="{% url 'students:create' %}">Register student</a></div>{% endif %}
+  </div></div>
+  <div class="col-12 col-xl-5"><div class="panel-card h-100"><div class="panel-heading"><div><h2>Quick actions</h2><p>Common tasks for your finance team</p></div></div><div class="quick-actions">
+    {% if perms.students.add_student %}<a href="{% url 'students:create' %}"><span class="quick-icon purple">＋</span><span><strong>Register a student</strong><small>Add a student record</small></span><span class="action-arrow">→</span></a>{% endif %}
+    {% if perms.students.view_student %}<a href="{% url 'students:list' %}"><span class="quick-icon blue">⌕</span><span><strong>Find a student</strong><small>Search records and balances</small></span><span class="action-arrow">→</span></a>{% endif %}
+    {% if perms.fees.add_invoice %}<a href="{% url 'fees:invoice_create' %}"><span class="quick-icon orange">▤</span><span><strong>Create an invoice</strong><small>Bill a student for fees</small></span><span class="action-arrow">→</span></a>{% endif %}
+    {% if perms.payments.add_payment %}<a href="{% url 'payments:create' %}"><span class="quick-icon green">↘</span><span><strong>Record a payment</strong><small>Record and allocate funds</small></span><span class="action-arrow">→</span></a>{% endif %}
+    {% if perms.payments.view_payment %}<a href="{% url 'payments:list' %}"><span class="quick-icon blue">▤</span><span><strong>Payment history</strong><small>Review recorded payments</small></span><span class="action-arrow">→</span></a>{% endif %}
+    {% if user.is_staff %}<a href="{% url 'admin:index' %}"><span class="quick-icon green">⚙</span><span><strong>Open administration</strong><small>Manage system records</small></span><span class="action-arrow">→</span></a>{% endif %}
+  </div></div></div>
+</div>
+{% endblock %}

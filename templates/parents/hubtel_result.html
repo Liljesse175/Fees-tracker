@@ -1,0 +1,6 @@
+{% extends 'parents/base.html' %}
+{% block title %}Payment status · Global Virgins{% endblock %}
+{% block page_title %}Parent Portal / Payment status{% endblock %}
+{% block content %}
+<div class="panel-card payment-result-card text-center"><div class="payment-result-icon {% if result == 'success' %}success-icon{% endif %}">{% if result == 'success' %}✓{% else %}…{% endif %}</div><div class="eyebrow">HUBTEL CHECKOUT</div><h1>{% if result == 'success' %}Payment confirmed{% else %}Payment pending{% endif %}</h1><p class="muted">{{ detail }}</p>{% if payment %}<p class="mono">Reference: {{ payment.reference }}</p>{% endif %}<div class="d-flex justify-content-center gap-2 mt-4"><a class="btn btn-primary" href="{% url 'parents:payment_history' %}">View payment history</a>{% if payment and payment.status == 'confirmed' %}<a class="btn btn-outline-primary" href="{% url 'parents:receipt' payment.pk %}">Open receipt</a>{% endif %}</div></div>
+{% endblock %}

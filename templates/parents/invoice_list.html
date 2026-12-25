@@ -1,0 +1,7 @@
+{% extends 'parents/base.html' %}
+{% block title %}Invoices · Parent Portal{% endblock %}
+{% block page_title %}Parent Portal / Invoices{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">FAMILY ACCOUNT</div><h1>Invoices</h1><p class="muted">Issued invoices for students linked to your account.</p></div></div>
+<div class="panel-card"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Invoice</th><th>Student</th><th>Academic year</th><th>Due date</th><th>Total</th><th>Paid</th><th>Balance</th></tr></thead><tbody>{% for invoice in invoices %}<tr><td><a href="{% url 'parents:invoice_detail' invoice.pk %}">{{ invoice.invoice_number }}</a></td><td>{{ invoice.student.full_name }}<small>{{ invoice.student.class_or_grade }}</small></td><td>{{ invoice.academic_year }}</td><td>{{ invoice.due_date|date:'j M Y' }}</td><td>GH₵ {{ invoice.total_amount|floatformat:2 }}</td><td>GH₵ {{ invoice.amount_paid|floatformat:2 }}</td><td>GH₵ {{ invoice.balance_due|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="7"><div class="empty-state"><strong>No invoices available</strong><span>Issued invoices for your linked children will appear here.</span></div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
